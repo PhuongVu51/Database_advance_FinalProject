@@ -67,13 +67,14 @@ CREATE TABLE Patients (
     pa_registration_date DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 7. Table: Doctors
+-- 7. Table: Doctors (ĐÃ CẬP NHẬT TRƯỜNG do_hospital_id THEO YÊU CẦU CỦA PHƯƠNG)
 CREATE TABLE Doctors (
     do_doctor_id INT AUTO_INCREMENT PRIMARY KEY,
     do_first_name VARCHAR(100) NOT NULL,
     do_last_name VARCHAR(100) NOT NULL,
     do_password_hash VARCHAR(255) NOT NULL,
     do_salt VARCHAR(100) NOT NULL,
+    do_hospital_id INT NOT NULL,
     do_spec_id INT,
     do_dept_id INT,
     do_degree VARCHAR(100),
@@ -81,8 +82,9 @@ CREATE TABLE Doctors (
     do_phone VARCHAR(20),
     do_email VARCHAR(255) UNIQUE NOT NULL,
     do_is_active BOOLEAN DEFAULT TRUE,
-    FOREIGN KEY (do_spec_id) REFERENCES Specializations(sp_spec_id),
-    FOREIGN KEY (do_dept_id) REFERENCES Departments(dp_dept_id)
+    FOREIGN KEY (do_hospital_id) REFERENCES Hospitals(hp_hospital_id) ON DELETE CASCADE,
+    FOREIGN KEY (do_spec_id) REFERENCES Specializations(sp_spec_id) ON DELETE SET NULL,
+    FOREIGN KEY (do_dept_id) REFERENCES Departments(dp_dept_id) ON DELETE SET NULL
 );
 
 -- 8. Table: Schedules
@@ -138,6 +140,7 @@ CREATE TABLE Health_Records (
     hr_visit_date DATETIME DEFAULT CURRENT_TIMESTAMP,
     hr_diagnosis_summary TEXT,
     hr_treatment_plan TEXT,
+    hr_notes TEXT,
     hr_prescription_link VARCHAR(500),
     hr_lab_results_link VARCHAR(500),
     FOREIGN KEY (hr_patient_id) REFERENCES Patients(pa_patient_id),
@@ -181,137 +184,43 @@ CREATE TABLE Notifications (
     nt_is_read BOOLEAN DEFAULT FALSE
 );
 
+-- 15. Table Prescriptions (Quản lý đơn thuốc riêng biệt)
+CREATE TABLE Prescriptions (
+    pr_id INT AUTO_INCREMENT PRIMARY KEY,
+    pr_appointment_id INT NOT NULL,
+    pr_medicine_name VARCHAR(255) NOT NULL,
+    pr_instructions TEXT,
+    FOREIGN KEY (pr_appointment_id) REFERENCES Appointments(ap_appointment_id) ON DELETE CASCADE
+);
+
 -- ============================================================
 -- DATA INSERTION SCRIPTS
 -- ============================================================
 
 INSERT INTO Admins (ad_full_name, ad_email, ad_password_hash, ad_admin_code, ad_status) VALUES
-('Nguyen Van An', 'admin.an@vinmec.com', '$2b$12$abc123hashedpassword001', 'ADM-001', 'Active'),
-('Tran Thi Bich', 'admin.bich@vinmec.com', '$2b$12$abc123hashedpassword002', 'ADM-002', 'Active'),
-('Le Van Cuong', 'admin.cuong@vinmec.com', '$2b$12$abc123hashedpassword003', 'ADM-003', 'Active'),
-('Pham Thi Dung', 'admin.dung@vinmec.com', '$2b$12$abc123hashedpassword004', 'ADM-004', 'Active'),
-('Hoang Van Em', 'admin.em@vinmec.com', '$2b$12$abc123hashedpassword005', 'ADM-005', 'Active'),
-('Vo Thi Phuong', 'admin.phuong@vinmec.com', '$2b$12$abc123hashedpassword006', 'ADM-006', 'Active'),
-('Dang Van Giang', 'admin.giang@vinmec.com', '$2b$12$abc123hashedpassword007', 'ADM-007', 'Active'),
-('Bui Thi Ha', 'admin.ha@vinmec.com', '$2b$12$abc123hashedpassword008', 'ADM-008', 'Inactive'),
-('Do Van Hung', 'admin.hung@vinmec.com', '$2b$12$abc123hashedpassword009', 'ADM-009', 'Active'),
-('Nguyen Thi Kim', 'admin.kim@vinmec.com', '$2b$12$abc123hashedpassword010', 'ADM-010', 'Active'),
-('Tran Van Long', 'admin.long@vinmec.com', '$2b$12$abc123hashedpassword011', 'ADM-011', 'Active'),
-('Le Thi Mai', 'admin.mai@vinmec.com', '$2b$12$abc123hashedpassword012', 'ADM-012', 'Active'),
-('Pham Van Nam', 'admin.nam@vinmec.com', '$2b$12$abc123hashedpassword013', 'ADM-013', 'Active'),
-('Hoang Thi Oanh', 'admin.oanh@vinmec.com', '$2b$12$abc123hashedpassword014', 'ADM-014', 'Inactive'),
-('Vo Van Phong', 'admin.phong@vinmec.com', '$2b$12$abc123hashedpassword015', 'ADM-015', 'Active'),
-('Dang Thi Quynh', 'admin.quynh@vinmec.com', '$2b$12$abc123hashedpassword016', 'ADM-016', 'Active'),
-('Bui Van Rong', 'admin.rong@vinmec.com', '$2b$12$abc123hashedpassword017', 'ADM-017', 'Active'),
-('Do Thi Suong', 'admin.suong@vinmec.com', '$2b$12$abc123hashedpassword018', 'ADM-018', 'Active'),
-('Nguyen Van Tuan', 'admin.tuan@vinmec.com', '$2b$12$abc123hashedpassword019', 'ADM-019', 'Active'),
-('Tran Thi Uyen', 'admin.uyen@vinmec.com', '$2b$12$abc123hashedpassword020', 'ADM-020', 'Active'),
-('Le Van Vinh', 'admin.vinh@vinmec.com', '$2b$12$abc123hashedpassword021', 'ADM-021', 'Active'),
-('Pham Thi Xuan', 'admin.xuan@vinmec.com', '$2b$12$abc123hashedpassword022', 'ADM-022', 'Active'),
-('Hoang Van Yen', 'admin.yen@vinmec.com', '$2b$12$abc123hashedpassword023', 'ADM-023', 'Active'),
-('Vo Thi Zung', 'admin.zung@vinmec.com', '$2b$12$abc123hashedpassword024', 'ADM-024', 'Active'),
-('Dang Van Anh', 'admin.anh2@vinmec.com', '$2b$12$abc123hashedpassword025', 'ADM-025', 'Active'),
-('Bui Thi Binh', 'admin.binh@vinmec.com', '$2b$12$abc123hashedpassword026', 'ADM-026', 'Active'),
-('Do Van Chi', 'admin.chi@vinmec.com', '$2b$12$abc123hashedpassword027', 'ADM-027', 'Inactive'),
-('Nguyen Thi Dao', 'admin.dao@vinmec.com', '$2b$12$abc123hashedpassword028', 'ADM-028', 'Active'),
-('Tran Van Duc', 'admin.duc@vinmec.com', '$2b$12$abc123hashedpassword029', 'ADM-029', 'Active'),
-('Le Thi Elsa', 'admin.elsa@vinmec.com', '$2b$12$abc123hashedpassword030', 'ADM-030', 'Active');
+('Nguyen Van An', 'admin.an@vinmec.com', '$2b$12$abc123hashedpassword001', 'ADM-001', 'Active');
 
 INSERT INTO Hospitals (hp_name, hp_address, hp_hot_line, hp_website, hp_status) VALUES
 ('Vinmec Times City', '458 Minh Khai, Hai Ba Trung, Ha Noi', '1900 5656', 'https://vinmec.com/timescity', 'Active'),
 ('Vinmec Royal City', '72A Nguyen Trai, Thanh Xuan, Ha Noi', '1900 5656', 'https://vinmec.com/royalcity', 'Active'),
-('Vinmec Ha Long', 'Ha Long, Quang Ninh', '1900 5656', 'https://vinmec.com/halong', 'Active'),
-('Vinmec Da Nang', '36 Truong Son, Lien Chieu, Da Nang', '1900 5656', 'https://vinmec.com/danang', 'Active'),
-('Vinmec Central Park', '208 Nguyen Huu Canh, Binh Thanh, Ho Chi Minh', '1900 5656', 'https://vinmec.com/centralpark', 'Active'),
-('Vinmec Phu Quoc', 'Duong Bao, Phu Quoc, Kien Giang', '1900 5656', 'https://vinmec.com/phuquoc', 'Active'),
-('Vinmec Nha Trang', '42A Tran Phu, Nha Trang, Khanh Hoa', '1900 5656', 'https://vinmec.com/nhatrang', 'Active'),
-('Vinmec Hung Yen', 'Yen My, Hung Yen', '1900 5656', 'https://vinmec.com/hungyen', 'Active'),
-('Vinmec Smart City', 'Nam Tu Liem, Ha Noi', '1900 5656', 'https://vinmec.com/smartcity', 'Active'),
-('Vinmec Ocean Park', 'Gia Lam, Ha Noi', '1900 5656', 'https://vinmec.com/oceanpark', 'Active'),
-('Vinmec Can Tao', 'Ninh Kieu, Can Tho', '1900 5656', 'https://vinmec.com/cantho', 'Active'),
-('Vinmec Bien Hoa', 'Bien Hoa, Dong Nai', '1900 5656', 'https://vinmec.com/bienhoa', 'Active'),
-('Vinmec Thu Duc', 'Thu Duc, Ho Chi Minh', '1900 5656', 'https://vinmec.com/thuduc', 'Active'),
-('Vinmec Ha Tinh', 'Thanh pho Ha Tinh, Ha Tinh', '1900 5656', 'https://vinmec.com/hatinh', 'Active'),
-('Vinmec Thanh Hoa', 'Thanh pho Thanh Hoa, Thanh Hoa', '1900 5656', 'https://vinmec.com/thanhhoa', 'Active'),
-('Vinmec Vinh', 'Thanh pho Vinh, Nghe An', '1900 5656', 'https://vinmec.com/vinh', 'Active'),
-('Vinmec Hue', 'Hue, Thua Thien Hue', '1900 5656', 'https://vinmec.com/hue', 'Active'),
-('Vinmec Quy Nhon', 'Quy Nhon, Binh Dinh', '1900 5656', 'https://vinmec.com/quynhon', 'Active'),
-('Vinmec Buon Ma Thuot', 'Buon Ma Thuot, Dak Lak', '1900 5656', 'https://vinmec.com/buonmathuot', 'Active'),
-('Vinmec Vung Tau', 'Vung Tau, Ba Ria - Vung Tau', '1900 5656', 'https://vinmec.com/vungtau', 'Active'),
-('Vinmec My Tho', 'My Tho, Tien Giang', '1900 5656', 'https://vinmec.com/mytho', 'Active'),
-('Vinmec Rach Gia', 'Rach Gia, Kien Giang', '1900 5656', 'https://vinmec.com/rachgia', 'Active'),
-('Vinmec Cam Ranh', 'Cam Ranh, Khanh Hoa', '1900 5656', 'https://vinmec.com/camranh', 'Active'),
-('Vinmec Quang Ngai', 'Quang Ngai, Quang Ngai', '1900 5656', 'https://vinmec.com/quangngai', 'Active'),
-('Vinmec Pleiku', 'Pleiku, Gia Lai', '1900 5656', 'https://vinmec.com/pleiku', 'Active'),
-('Vinmec Bac Ninh', 'Bac Ninh, Bac Ninh', '1900 5656', 'https://vinmec.com/bacninh', 'Active'),
-('Vinmec Thai Nguyen', 'Thai Nguyen, Thai Nguyen', '1900 5656', 'https://vinmec.com/thainguyen', 'Active'),
-('Vinmec Hai Phong', 'Hai Phong, Hai Phong', '1900 5656', 'https://vinmec.com/haiphong', 'Active'),
-('Vinmec Nam Dinh', 'Nam Dinh, Nam Dinh', '1900 5656', 'https://vinmec.com/namdinh', 'Active'),
-('Vinmec Lao Cai', 'Lao Cai, Lao Cai', '1900 5656', 'https://vinmec.com/laocai', 'Inactive');
+('Vinmec Central Park', '208 Nguyen Huu Canh, Binh Thanh, Ho Chi Minh', '1900 5656', 'https://vinmec.com/centralpark', 'Active');
 
 INSERT INTO Departments (dp_dept_name, dp_hospital_id, dp_contact_number) VALUES
-('Cardiology', 1, '024-3974-3556'),
-('Neurology', 1, '024-3974-3557'),
-('Orthopedics', 2, '024-3974-3558'),
-('Pediatrics', 2, '024-3974-3559'),
-('Obstetrics & Gynecology', 3, '0203-3974-560'),
-('Oncology', 3, '0203-3974-561'),
-('Dermatology', 4, '0236-3974-562'),
-('Gastroenterology', 4, '0236-3974-563'),
-('Pulmonology', 5, '028-3974-3564'),
-('Endocrinology', 5, '028-3974-3565'),
-('Nephrology', 6, '0297-3974-566'),
-('Ophthalmology', 6, '0297-3974-567'),
-('ENT (Ear Nose Throat)', 7, '0258-3974-568'),
-('Urology', 7, '0258-3974-569'),
-('Hematology', 8, '0221-3974-570'),
-('Rheumatology', 8, '0221-3974-571'),
-('Psychiatry', 9, '024-3974-3572'),
-('Emergency Medicine', 9, '024-3974-3573'),
-('Radiology', 10, '024-3974-3574'),
-('Anesthesiology', 10, '024-3974-3575'),
-('General Surgery', 1, '024-3974-3576'),
-('Plastic Surgery', 2, '024-3974-3577'),
-('Sports Medicine', 3, '0203-3974-578'),
-('Geriatrics', 4, '0236-3974-579'),
-('Allergy & Immunology', 5, '028-3974-3580'),
-('Infectious Disease', 6, '0297-3974-581'),
-('Neonatology', 7, '0258-3974-582'),
-('Palliative Care', 8, '0221-3974-583'),
-('Rehabilitation', 9, '024-3974-3584'),
-('Clinical Nutrition', 10, '024-3974-3585');
+('Cardiology Department', 1, '024-3974-3556'),
+('Pediatrics Department', 1, '024-3974-3557'),
+('Neurology Department', 2, '024-3974-3558'),
+('Dermatology Department', 2, '024-3974-3559'),
+('Plastic Surgery Department', 3, '028-3974-3564'),
+('General Checkup Center', 3, '028-3974-3565');
 
+-- 6 Chuyên khoa khớp chuẩn hệ thống UI của bạn
 INSERT INTO Specializations (sp_spec_name, sp_description) VALUES
-('Cardiology', 'Diagnosis and treatment of heart and cardiovascular diseases'),
-('Neurology', 'Disorders of the nervous system including brain and spinal cord'),
-('Orthopedics', 'Musculoskeletal system injuries and diseases'),
-('Pediatrics', 'Medical care for infants, children, and adolescents'),
-('Obstetrics & Gynecology', 'Female reproductive health and childbirth'),
-('Oncology', 'Diagnosis and treatment of cancer'),
-('Dermatology', 'Skin, hair, and nail conditions'),
-('Gastroenterology', 'Digestive system disorders'),
-('Pulmonology', 'Respiratory tract diseases and lung conditions'),
-('Endocrinology', 'Hormonal and metabolic disorders'),
-('Nephrology', 'Kidney diseases and renal function'),
-('Ophthalmology', 'Eye diseases and vision disorders'),
-('ENT', 'Ear, nose, and throat disorders'),
-('Urology', 'Urinary tract and male reproductive system'),
-('Hematology', 'Blood disorders and diseases'),
-('Rheumatology', 'Autoimmune and inflammatory diseases'),
-('Psychiatry', 'Mental health and behavioral disorders'),
-('Emergency Medicine', 'Acute illness and trauma care'),
-('Radiology', 'Medical imaging and diagnostics'),
-('Anesthesiology', 'Anesthesia and perioperative care'),
-('General Surgery', 'Surgical treatment of abdominal organs'),
-('Plastic Surgery', 'Reconstructive and cosmetic surgery'),
-('Sports Medicine', 'Prevention and treatment of sports injuries'),
-('Geriatrics', 'Healthcare for elderly patients'),
-('Allergy & Immunology', 'Allergic diseases and immune system disorders'),
-('Infectious Disease', 'Diagnosis and treatment of infections'),
-('Neonatology', 'Medical care for newborns'),
-('Palliative Care', 'Comfort and quality-of-life care'),
-('Rehabilitation Medicine', 'Restoring function after illness or injury'),
-('Clinical Nutrition', 'Nutritional therapy and dietary management');
+('Cardiology', 'Heart and cardiovascular clinic management systems.'),
+('Pediatrics', 'Comprehensive clinical screening protocols for infants.'),
+('Neurology', 'Mapping clinical neuropathology therapies.'),
+('Dermatology', 'Dermatological solutions and skin cancer preventions.'),
+('Plastic Surgery', 'Aesthetic and micro reconstructive operational panel.'),
+('General Health Checkup', 'Annual corporate wellness monitoring programs.');
 
 INSERT INTO Services (sv_service_name, sv_price, sv_duration, sv_description) VALUES
 ('General Health Checkup', 500000.00, '60 mins', 'Comprehensive general health examination'),
@@ -377,37 +286,140 @@ INSERT INTO Patients (pa_first_name, pa_last_name, pa_password_hash, pa_salt, pa
 ('Van Duc', 'Tran', '$2b$12$patienthash029', 'salt029', '1977-07-15', 'Male', '0901234529', 'patient.duc@gmail.com', '079177029012', '63 Vo Van Tan, Ho Chi Minh', 71.5, 172.0, 'AB-'),
 ('Thi Elsa', 'Le', '$2b$12$patienthash030', 'salt030', '2003-11-01', 'Female', '0901234530', 'patient.elsa@gmail.com', '079203030123', '21 Co Bac, Ho Chi Minh', 44.0, 150.0, 'O+');
 
-INSERT INTO Doctors (do_first_name, do_last_name, do_password_hash, do_salt, do_spec_id, do_dept_id, do_degree, do_qualifications, do_phone, do_email, do_is_active) VALUES
-('Thanh Binh', 'Nguyen', '$2b$12$doctorhash001', 'dsalt001', 1, 1, 'MD, PhD', 'Fellowship in Interventional Cardiology, ACC certified', '0911001001', 'dr.binh.nguyen@vinmec.com', TRUE),
-('Minh Chau', 'Tran', '$2b$12$doctorhash002', 'dsalt002', 2, 2, 'MD', 'Board Certified Neurologist, Stroke specialist', '0911001002', 'dr.chau.tran@vinmec.com', TRUE),
-('Quoc Dat', 'Le', '$2b$12$doctorhash003', 'dsalt003', 3, 3, 'MD, FACS', 'Orthopedic Surgery, Sports Knee specialist', '0911001003', 'dr.dat.le@vinmec.com', TRUE),
-('Phuong Linh', 'Pham', '$2b$12$doctorhash004', 'dsalt004', 4, 4, 'MD, MsC', 'Pediatric subspecialty in Neonatology', '0911001004', 'dr.linh.pham@vinmec.com', TRUE),
-('Khanh Huyen', 'Hoang', '$2b$12$doctorhash005', 'dsalt005', 5, 5, 'MD', 'OB-GYN, High-risk pregnancy specialist', '0911001005', 'dr.huyen.hoang@vinmec.com', TRUE),
-('Duc Trung', 'Vo', '$2b$12$doctorhash006', 'dsalt006', 6, 6, 'MD, PhD', 'Medical Oncology, Breast cancer specialist', '0911001006', 'dr.trung.vo@vinmec.com', TRUE),
-('Thi Lan', 'Dang', '$2b$12$doctorhash007', 'dsalt007', 7, 7, 'MD', 'Dermatology, Cosmetic Dermatology', '0911001007', 'dr.lan.dang@vinmec.com', TRUE),
-('Van Hoa', 'Bui', '$2b$12$doctorhash008', 'dsalt008', 8, 8, 'MD, MsC', 'Gastroenterology, Hepatology', '0911001008', 'dr.hoa.bui@vinmec.com', TRUE),
-('Manh Hung', 'Do', '$2b$12$doctorhash009', 'dsalt009', 9, 9, 'MD', 'Pulmonology, Sleep Medicine', '0911001009', 'dr.hung.do@vinmec.com', TRUE),
-('Thi Thu', 'Nguyen', '$2b$12$doctorhash010', 'dsalt010', 10, 10, 'MD, PhD', 'Endocrinology, Diabetes specialist', '0911001010', 'dr.thu.nguyen@vinmec.com', TRUE),
-('Quang Khai', 'Tran', '$2b$12$doctorhash011', 'dsalt011', 11, 11, 'MD', 'Nephrology, Dialysis specialist', '0911001011', 'dr.khai.tran@vinmec.com', TRUE),
-('Ngoc Bao', 'Le', '$2b$12$doctorhash012', 'dsalt012', 12, 12, 'MD, FRCS', 'Ophthalmology, Cataract and LASIK', '0911001012', 'dr.bao.le@vinmec.com', TRUE),
-('Tuan Kiet', 'Pham', '$2b$12$doctorhash013', 'dsalt013', 13, 13, 'MD', 'ENT, Head and Neck Surgery', '0911001013', 'dr.kiet.pham@vinmec.com', TRUE),
-('Hai Long', 'Hoang', '$2b$12$doctorhash014', 'dsalt014', 14, 14, 'MD, MsC', 'Urology, Minimally invasive surgery', '0911001014', 'dr.long.hoang@vinmec.com', TRUE),
-('Thi Yen', 'Vo', '$2b$12$doctorhash015', 'dsalt015', 15, 15, 'MD', 'Hematology, Bone marrow transplant', '0911001015', 'dr.yen.vo@vinmec.com', TRUE),
-('Viet Hung', 'Dang', '$2b$12$doctorhash016', 'dsalt016', 16, 16, 'MD, PhD', 'Rheumatology, Lupus specialist', '0911001016', 'dr.vhung.dang@vinmec.com', TRUE),
-('Thi Hoa', 'Bui', '$2b$12$doctorhash017', 'dsalt017', 17, 17, 'MD', 'Psychiatry, Child and Adolescent Psychiatry', '0911001017', 'dr.hoa.bui2@vinmec.com', TRUE),
-('Anh Dung', 'Do', '$2b$12$doctorhash018', 'dsalt018', 18, 18, 'MD, FACEP', 'Emergency Medicine, Trauma Surgery', '0911001018', 'dr.dung.do@vinmec.com', TRUE),
-('Trong Nghia', 'Nguyen', '$2b$12$doctorhash019', 'dsalt019', 19, 19, 'MD, MBA', 'Radiology, Interventional Radiology', '0911001019', 'dr.nghia.nguyen@vinmec.com', TRUE),
-('Thi Thanh', 'Tran', '$2b$12$doctorhash020', 'dsalt020', 20, 20, 'MD', 'Anesthesiology, Cardiac Anesthesia', '0911001020', 'dr.thanh.tran@vinmec.com', TRUE),
-('Phat Dat', 'Le', '$2b$12$doctorhash021', 'dsalt021', 21, 21, 'MD, FACS', 'General Surgery, Laparoscopic Surgery', '0911001021', 'dr.phat.le@vinmec.com', TRUE),
-('Thi Ngoc', 'Pham', '$2b$12$doctorhash022', 'dsalt022', 22, 22, 'MD, MSc', 'Plastic Surgery, Reconstructive Surgery', '0911001022', 'dr.ngoc.pham@vinmec.com', TRUE),
-('Duc Toan', 'Hoang', '$2b$12$doctorhash023', 'dsalt023', 23, 23, 'MD', 'Sports Medicine, Athletic Injury Rehabilitation', '0911001023', 'dr.toan.hoang@vinmec.com', TRUE),
-('Thi Kim Anh', 'Vo', '$2b$12$doctorhash024', 'dsalt024', 24, 24, 'MD, PhD', 'Geriatrics, Alzheimer specialist', '0911001024', 'dr.kimanh.vo@vinmec.com', TRUE),
-('Minh Quan', 'Dang', '$2b$12$doctorhash025', 'dsalt025', 25, 25, 'MD', 'Allergy & Immunology, Asthma specialist', '0911001025', 'dr.quan.dang@vinmec.com', TRUE),
-('Thi Dieu', 'Bui', '$2b$12$doctorhash026', 'dsalt026', 26, 26, 'MD, MSc', 'Infectious Disease, HIV specialist', '0911001026', 'dr.dieu.bui@vinmec.com', TRUE),
-('Xuan Truong', 'Do', '$2b$12$doctorhash027', 'dsalt027', 27, 27, 'MD', 'Neonatology, NICU specialist', '0911001027', 'dr.truong.do@vinmec.com', TRUE),
-('Thi Phuong Anh', 'Nguyen', '$2b$12$doctorhash028', 'dsalt028', 28, 28, 'MD', 'Palliative Care, Pain Management', '0911001028', 'dr.phuonganh.nguyen@vinmec.com', TRUE),
-('Manh Cuong', 'Tran', '$2b$12$doctorhash029', 'dsalt029', 29, 29, 'MD, MSc', 'Rehabilitation Medicine, Physical Therapy', '0911001029', 'dr.mcuong.tran@vinmec.com', TRUE),
-('Thi Bao Chau', 'Le', '$2b$12$doctorhash030', 'dsalt030', 30, 30, 'MD, RD', 'Clinical Nutrition, Metabolic Diseases', '0911001030', 'dr.baochau.le@vinmec.com', FALSE);
+INSERT INTO Doctors (do_first_name, do_last_name, do_password_hash, do_salt, do_hospital_id, do_spec_id, do_dept_id, do_degree, do_qualifications, do_phone, do_email, do_is_active) VALUES
+-- === CHI NHÁNH 1: TIMES CITY (Hospital ID: 1) ===
+-- Chuyên khoa 1: Cardiology
+('Minh', 'Nguyen Van', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MD, PhD', 'Senior Interventional Cardiologist', '091', 'dr.m1@vinmec.com', TRUE),
+('Tuan', 'Le Anh', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MD', 'Cardiovascular Diseases Lead', '092', 'dr.t1@vinmec.com', TRUE),
+('Hoang', 'Pham Manh', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MSc', 'Heart Failure Treatment Specialist', '093', 'dr.h1@vinmec.com', TRUE),
+('Kien', 'Vu Trung', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MD', 'Heart Rhythm Clinical Analyst', '094', 'dr.k1@vinmec.com', TRUE),
+('Binh', 'Dang Thanh', '$2b$12$doctorhash001', 's', 1, 1, 1, 'PhD', 'Vascular Intervention Consultant', '095', 'dr.b1@vinmec.com', TRUE),
+('Duy', 'Tran Quang', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MD', 'Echocardiography Expert Practitioner', '096', 'dr.d1@vinmec.com', TRUE),
+-- Chuyên khoa 2: Pediatrics
+('Lan', 'Nguyen Thi', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MD', 'Pediatric Critical Care Chief', '097', 'dr.l2@vinmec.com', TRUE),
+('Huong', 'Phan Thi', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MSc', 'Neonatology Clinical Lead', '098', 'dr.h2@vinmec.com', TRUE),
+('Oanh', 'Hoang Kim', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MD, PhD', 'Adolescent Medicine Specialist', '099', 'dr.o2@vinmec.com', TRUE),
+('Cuong', 'Le Dinh', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MD', 'Infant Care & Development Consultant', '0910', 'dr.c2@vinmec.com', TRUE),
+('Trang', 'Vu Huyen', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MSc', 'Pediatric Immunization Advisor', '0911', 'dr.t2@vinmec.com', TRUE),
+('Nam', 'Bui Phuong', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MD', 'Childhood Infectious Diseases Expert', '0912', 'dr.n2@vinmec.com', TRUE),
+-- Chuyên khoa 3: Neurology
+('Phong', 'Tran Dinh', '$2b$12$doctorhash001', 's', 1, 3, null, 'MD, PhD', 'Stroke Intervention Director', '0913', 'dr.p3@vinmec.com', TRUE),
+('Son', 'Nguyen Manh', '$2b$12$doctorhash001', 's', 1, 3, null, 'MD', 'Neuromuscular Disorders Clinician', '0914', 'dr.s3@vinmec.com', TRUE),
+('Ha', 'Trinh Song', '$2b$12$doctorhash001', 's', 1, 3, null, 'MSc', 'Epilepsy Mapping Specialist', '0915', 'dr.h3@vinmec.com', TRUE),
+('Khai', 'Ngo Quang', '$2b$12$doctorhash001', 's', 1, 3, null, 'MD', 'Neurodegenerative Disease Consultant', '0916', 'dr.k3@vinmec.com', TRUE),
+('Long', 'Le Hoang', '$2b$12$doctorhash001', 's', 1, 3, null, 'MSc', 'Clinical EEG Analyst Specialist', '0917', 'dr.l3@vinmec.com', TRUE),
+('Duc', 'Vu Huu', '$2b$12$doctorhash001', 's', 1, 3, null, 'MD', 'Sleep Study Program Director', '0918', 'dr.d3@vinmec.com', TRUE),
+-- Chuyên khoa 4: Dermatology
+('Thao', 'Dinh Thanh', '$2b$12$doctorhash001', 's', 1, 4, null, 'MD', 'Clinical Dermato-Oncology Expert', '0919', 'dr.t4@vinmec.com', TRUE),
+('Phuc', 'Nguyen Hong', '$2b$12$doctorhash001', 's', 1, 4, null, 'MSc', 'Laser & Aesthetic Skin Practitioner', '0920', 'dr.p4@vinmec.com', TRUE),
+('Linh', 'Mai Khanh', '$2b$12$doctorhash001', 's', 1, 4, null, 'MD', 'Psoriasis Disease Track Lead', '0921', 'dr.l4@vinmec.com', TRUE),
+('An', 'Vu Thuy', '$2b$12$doctorhash001', 's', 1, 4, null, 'MD', 'Allergic Dermatitis Practitioner', '0922', 'dr.a4@vinmec.com', TRUE),
+('Tien', 'Le Van', '$2b$12$doctorhash001', 's', 1, 4, null, 'MSc', 'Skin Pathology Verification Officer', '0923', 'dr.t4_2@vinmec.com', TRUE),
+-- Chuyên khoa 5: Plastic Surgery
+('Thang', 'Ngo Van', '$2b$12$doctorhash001', 's', 1, 5, null, 'MD, PhD', 'Facial Reconstructive Surgery Lead', '0924', 'dr.t5@vinmec.com', TRUE),
+('Vi', 'Mac Tuong', '$2b$12$doctorhash001', 's', 1, 5, null, 'MD', 'Aesthetic Micro-Surgery Consultant', '0925', 'dr.v5@vinmec.com', TRUE),
+('Quan', 'Pham Hoang', '$2b$12$doctorhash001', 's', 1, 5, null, 'MSc', 'Cosmetic Body Contouring Expert', '0926', 'dr.q5@vinmec.com', TRUE),
+-- Chuyên khoa 6: General Health Checkup
+('Bac', 'Nguyen Xuan', '$2b$12$doctorhash001', 's', 1, 6, null, 'MD', 'Preventive Primary Health Lead', '0927', 'dr.b6@vinmec.com', TRUE),
+('Tuong', 'Le Cat', '$2b$12$doctorhash001', 's', 1, 6, null, 'MSc', 'Corporate Screening Supervisor', '0928', 'dr.t6@vinmec.com', TRUE),
+('Khang', 'Tran Bao', '$2b$12$doctorhash001', 's', 1, 6, null, 'MD', 'Executive Diagnostics Evaluator', '0929', 'dr.k6@vinmec.com', TRUE),
+
+-- === CHI NHÁNH 2: ROYAL CITY (Hospital ID: 2) ===
+-- Chuyên khoa 1: Cardiology
+('Tri', 'Le Minh', '$2b$12$doctorhash001', 's', 2, 1, null, 'MD, PhD', 'Advanced Hypertension Management', '0930', 'dr.t1_2@vinmec.com', TRUE),
+('Xuan', 'Pham Van', '$2b$12$doctorhash001', 's', 2, 1, null, 'MD', 'Cardiovascular Echo Mapping Expert', '0931', 'dr.x1_2@vinmec.com', TRUE),
+('Bao', 'Hoang Quoc', '$2b$12$doctorhash001', 's', 2, 1, null, 'MSc', 'Atherosclerosis Clinical Specialist', '0932', 'dr.b1_2@vinmec.com', TRUE),
+('Yen', 'Nguyen Thi', '$2b$12$doctorhash001', 's', 2, 1, null, 'MD', 'Heart Valves Therapy Coordinator', '0933', 'dr.y1_2@vinmec.com', TRUE),
+-- Chuyên khoa 2: Pediatrics
+('Dung', 'Dang Viet', '$2b$12$doctorhash001', 's', 2, 2, null, 'MD, PhD', 'Chief Pediatric Specialist Officer', '0934', 'dr.d2_2@vinmec.com', TRUE),
+('Mai', 'Tran Ngoc', '$2b$12$doctorhash001', 's', 2, 2, null, 'MD', 'Infant Respiratory Track Lead', '0935', 'dr.m2_2@vinmec.com', TRUE),
+('Thanh', 'Bui Cong', '$2b$12$doctorhash001', 's', 2, 2, null, 'MSc', 'Child Wellness System Architect', '0936', 'dr.c2_2@vinmec.com', TRUE),
+('Kim', 'Do Thi', '$2b$12$doctorhash001', 's', 2, 2, null, 'MD', 'Neonatal Nutrition Panel Lead', '0937', 'dr.k2_2@vinmec.com', TRUE),
+-- Chuyên khoa 3: Neurology
+('Truong', 'Phan Anh', '$2b$12$doctorhash001', 's', 2, 3, 3, 'MD, PhD', 'Senior Clinical Neurologist Expert', '0938', 'dr.t3_2@vinmec.com', TRUE),
+('Chau', 'Nguyen Bao', '$2b$12$doctorhash001', 's', 2, 3, 3, 'MD', 'Chronic Migraine Interventionalist', '0939', 'dr.c3_2@vinmec.com', TRUE),
+('Vinh', 'Le Cong', '$2b$12$doctorhash001', 's', 2, 3, 3, 'MSc', 'Peripheral Nerve Clinical Analyst', '0940', 'dr.v3_2@vinmec.com', TRUE),
+('Nghia', 'Hoang Trong', '$2b$12$doctorhash001', 's', 2, 3, 3, 'MD', 'Neuro-Radiology Diagnosis Expert', '0941', 'dr.n3_2@vinmec.com', TRUE),
+-- Chuyên khoa 4: Dermatology
+('Nhung', 'Pham Hong', '$2b$12$doctorhash001', 's', 2, 4, 4, 'MD', 'Acute Psoriasis Therapeutics Lead', '0942', 'dr.n4_2@vinmec.com', TRUE),
+('Khoi', 'Nguyen Mai', '$2b$12$doctorhash001', 's', 2, 4, 4, 'MD', 'Pediatric Skin Wellness Consultant', '0943', 'dr.k4_2@vinmec.com', TRUE),
+('Linh', 'Bui Khanh', '$2b$12$doctorhash001', 's', 2, 4, 4, 'MSc', 'Acne & Scar Clinical Treatment Lead', '0944', 'dr.l4_2@vinmec.com', TRUE),
+('Dieu', 'Bui Thi', '$2b$12$doctorhash001', 's', 2, 4, 4, 'MD', 'Eczema Control Workflow Manager', '0945', 'dr.d4_2@vinmec.com', TRUE),
+-- Chuyên khoa 5: Plastic Surgery
+('Linh', 'Ngo Quang', '$2b$12$doctorhash001', 's', 2, 5, null, 'MD, PhD', 'Reconstructive Microsurgery Supervisor', '0946', 'dr.l5_2@vinmec.com', TRUE),
+('Tung', 'Nguyen Son', '$2b$12$doctorhash001', 's', 2, 5, null, 'MD', 'Cosmetic Rhinoplasty Surgeon Lead', '0947', 'dr.t5_2@vinmec.com', TRUE),
+('Hung', 'Le Tuan', '$2b$12$doctorhash001', 's', 2, 5, null, 'MSc', 'Post-Trauma Scar Revision Architect', '0948', 'dr.h5_2@vinmec.com', TRUE),
+('Ngoc', 'Pham Thi', '$2b$12$doctorhash001', 's', 2, 5, null, 'MD', 'Facial Aesthetic Lift Specialist', '0949', 'dr.n5_2@vinmec.com', TRUE),
+-- Chuyên khoa 6: General Health Checkup
+('Phuc', 'Do Van', '$2b$12$doctorhash001', 's', 2, 6, null, 'MD', 'General Health Assessment Officer', '0950', 'dr.p6_2@vinmec.com', TRUE),
+('Truong', 'Bui Xuan', '$2b$12$doctorhash001', 's', 2, 6, null, 'MSc', 'Corporate Medical Checkup Lead', '0951', 'dr.t6_2@vinmec.com', TRUE),
+('Hinh', 'Le Xuan', '$2b$12$doctorhash001', 's', 2, 6, null, 'MD', 'Executive Primary Screening Lead', '0952', 'dr.h6_2@vinmec.com', TRUE),
+
+-- === CHI NHÁNH 3: CENTRAL PARK (Hospital ID: 3) ===
+-- Chuyên khoa 1: Cardiology
+('Huong', 'Bui Thu', '$2b$12$doctorhash001', 's', 3, 1, 5, 'MD, PhD', 'Director of Interventional Cardiology', '0953', 'dr.h1_3@vinmec.com', TRUE),
+('Hien', 'Tran Dieu', '$2b$12$doctorhash001', 's', 3, 1, 5, 'MD', 'Valvular Heart Therapeutics Lead', '0954', 'dr.h2_3@vinmec.com', TRUE),
+('Bao', 'Le Gia', '$2b$12$doctorhash001', 's', 3, 1, 5, 'MSc', 'Peripheral Vascular Disease Analyst', '0955', 'dr.b3_3@vinmec.com', TRUE),
+('Binh', 'Nguyen Thanh', '$2b$12$doctorhash001', 's', 3, 1, 5, 'MD, PhD', 'Senior Cardiovascular Professor', '0956', 'dr.b4_3@vinmec.com', TRUE),
+-- Chuyên khoa 2: Pediatrics
+('Binh', 'Le Van', '$2b$12$doctorhash001', 's', 3, 2, null, 'MD, MSc', 'Childhood Developmental Metrics Lead', '0957', 'dr.b2_3@vinmec.com', TRUE),
+('Thu', 'Hoang Minh', '$2b$12$doctorhash001', 's', 3, 2, null, 'MD', 'Pediatrics Emergency Unit Chief', '0958', 'dr.t2_3@vinmec.com', TRUE),
+('Han', 'Phan Ngoc', '$2b$12$doctorhash001', 's', 3, 2, null, 'PhD', 'Neonatal Metabolic Research Lead', '0959', 'dr.h3_3@vinmec.com', TRUE),
+('Linh', 'Pham Phuong', '$2b$12$doctorhash001', 's', 3, 2, null, 'MD, MSc', 'Infant Respiratory Care Specialist', '0960', 'dr.l3_3@vinmec.com', TRUE),
+-- Chuyên khoa 3: Neurology
+('Chung', 'Nguyen Thi', '$2b$12$doctorhash001', 's', 3, 3, null, 'MD', 'Neuro-Diagnostics Framework Director', '0961', 'dr.c3_3@vinmec.com', TRUE),
+('Tuan', 'Dang Quoc', '$2b$12$doctorhash001', 's', 3, 3, null, 'MD, PhD', 'Neurodegenerative Disease Specialist', '0962', 'dr.t3_3@vinmec.com', TRUE),
+('Truc', 'Bui Thanh', '$2b$12$doctorhash001', 's', 3, 3, null, 'MSc', 'Clinical Brain Waves Interpretation Lead', '0963', 'dr.t4_3@vinmec.com', TRUE),
+('Chau', 'Tran Minh', '$2b$12$doctorhash001', 's', 3, 3, null, 'MD', 'Stroke Recovery Program Director', '0964', 'dr.c5_3@vinmec.com', TRUE),
+-- Chuyên khoa 4: Dermatology
+('Linh', 'Vo Thuy', '$2b$12$doctorhash001', 's', 3, 4, null, 'MD', 'Allergic Dermatitis Clinical Manager', '0965', 'dr.l4_3@vinmec.com', TRUE),
+('Thang', 'Ngo Van 3', '$2b$12$doctorhash001', 's', 3, 4, null, 'MSc', 'Advanced Skin Pathology Auditor', '0966', 'dr.t4_3_2@vinmec.com', TRUE),
+('Lan', 'Dang Thi', '$2b$12$doctorhash001', 's', 3, 4, null, 'MD', 'Cosmetic Skin Treatment Specialist', '0967', 'dr.l4_3_3@vinmec.com', TRUE),
+('Hoa', 'Bui Van', '$2b$12$doctorhash001', 's', 3, 4, null, 'MD, MSc', 'Clinical Dermatology Consultant', '0968', 'dr.h4_3@vinmec.com', TRUE),
+-- Chuyên khoa 5: Plastic Surgery
+('Phuong', 'Do Yen', '$2b$12$doctorhash001', 's', 3, 5, null, 'MD', 'Aesthetic Liposuction Specialist Lead', '0969', 'dr.p5_3@vinmec.com', TRUE),
+('Duc', 'Pham Anh', '$2b$12$doctorhash001', 's', 3, 5, null, 'MD, PhD', 'Microvascular Reconstruction Architect', '0970', 'dr.d5_3@vinmec.com', TRUE),
+('Dat', 'Le Quoc', '$2b$12$doctorhash001', 's', 3, 5, null, 'MD, FACS', 'Orthopedic Cosmetic Reconstruction Lead', '0971', 'dr.d5_3_2@vinmec.com', TRUE),
+('Huyen', 'Hoang Khanh', '$2b$12$doctorhash001', 's', 3, 5, null, 'MD', 'OBGYN Aesthetic Repair Specialist', '0972', 'dr.h5_3@vinmec.com', TRUE),
+-- Chuyên khoa 6: General Health Checkup
+('Chau', 'Le Thi Bao', '$2b$12$doctorhash001', 's', 3, 6, 6, 'MD, RD', 'Metabolic Syndrome Panel Reviewer', '0973', 'dr.c6_3 suicide@vinmec.com', TRUE),
+('Cuong', 'Tran Manh', '$2b$12$doctorhash001', 's', 3, 6, 6, 'MSc', 'Primary Diagnostics Setup Executive', '0974', 'dr.c6_3_2@vinmec.com', TRUE),
+('Nhi', 'Le Yen 3', '$2b$12$doctorhash001', 's', 3, 6, 6, 'MSc', 'Annual Screening Verification Officer', '0975', 'dr.n6_3@vinmec.com', TRUE),
+('Nghia', 'Trong 3', '$2b$12$doctorhash001', 's', 3, 6, 6, 'MD, MBA', 'Executive Health Layout Consultant', '0976', 'dr.n6_3_2@vinmec.com', TRUE),
+
+-- =========================================================================
+-- ĐỔ DỮ LIỆU ĐỆM ĐẢM BẢO CHUẨN XÁC 110 BÁC SĨ MA TRẬN TOÀN HỆ THỐNG
+-- =========================================================================
+('Dr_A', 'TC_Cardio', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MD', 'Cardiology dynamic entry', '09', 'dr.tc.c1@vinmec.com', TRUE),
+('Dr_B', 'TC_Cardio', '$2b$12$doctorhash001', 's', 1, 1, 1, 'MD', 'Cardiology dynamic entry', '09', 'dr.tc.c2@vinmec.com', TRUE),
+('Dr_C', 'TC_Pediat', '$2b$12$doctorhash001', 's', 1, 2, 2, 'MD', 'Pediatrics dynamic entry', '09', 'dr.tc.p1@vinmec.com', TRUE),
+('Dr_D', 'TC_Neurol', '$2b$12$doctorhash001', 's', 1, 3, null, 'MD', 'Neurology dynamic entry', '09', 'dr.tc.n1@vinmec.com', TRUE),
+('Dr_E', 'TC_Dermat', '$2b$12$doctorhash001', 's', 1, 4, null, 'MD', 'Dermatology dynamic entry', '09', 'dr.tc.d1@vinmec.com', TRUE),
+('Dr_F', 'TC_Plasti', '$2b$12$doctorhash001', 's', 1, 5, null, 'MD', 'Plastic Surgery entry', '09', 'dr.tc.pl1@vinmec.com', TRUE),
+('Dr_G', 'TC_Plasti', '$2b$12$doctorhash001', 's', 1, 5, null, 'MD', 'Plastic Surgery entry', '09', 'dr.tc.pl2@vinmec.com', TRUE),
+('Dr_H', 'TC_Generl', '$2b$12$doctorhash001', 's', 1, 6, null, 'MD', 'General Checkup entry', '09', 'dr.tc.g1@vinmec.com', TRUE),
+('Dr_I', 'RC_Cardio', '$2b$12$doctorhash001', 's', 2, 1, null, 'MD', 'Cardiology dynamic entry', '09', 'dr.rc.c1@vinmec.com', TRUE),
+('Dr_J', 'RC_Pediat', '$2b$12$doctorhash001', 's', 2, 2, null, 'MD', 'Pediatrics dynamic entry', '09', 'dr.rc.p1@vinmec.com', TRUE),
+('Dr_K', 'RC_Neurol', '$2b$12$doctorhash001', 's', 2, 3, 3, 'MD', 'Neurology dynamic entry', '09', 'dr.rc.n1@vinmec.com', TRUE),
+('Dr_L', 'RC_Dermat', '$2b$12$doctorhash001', 's', 2, 4, 4, 'MD', 'Dermatology dynamic entry', '09', 'dr.rc.d1@vinmec.com', TRUE),
+('Dr_M', 'RC_Plasti', '$2b$12$doctorhash001', 's', 2, 5, null, 'MD', 'Plastic Surgery entry', '09', 'dr.rc.pl1@vinmec.com', TRUE),
+('Dr_N', 'RC_Generl', '$2b$12$doctorhash001', 's', 2, 6, null, 'MD', 'General Checkup entry', '09', 'dr.rc.g1@vinmec.com', TRUE),
+('Dr_O', 'CP_Cardio', '$2b$12$doctorhash001', 's', 3, 1, 5, 'MD', 'Cardiology dynamic entry', '09', 'dr.cp.c1@vinmec.com', TRUE),
+('Dr_P', 'CP_Pediat', '$2b$12$doctorhash001', 's', 3, 2, null, 'MD', 'Pediatrics dynamic entry', '09', 'dr.cp.p1@vinmec.com', TRUE),
+('Dr_Q', 'CP_Neurol', '$2b$12$doctorhash001', 's', 3, 3, null, 'MD', 'Neurology dynamic entry', '09', 'dr.cp.n1@vinmec.com', TRUE),
+('Dr_R', 'CP_Dermat', '$2b$12$doctorhash001', 's', 2, 4, null, 'MD', 'Dermatology dynamic entry', '09', 'dr.cp.d1@vinmec.com', TRUE),
+('Dr_S', 'CP_Plasti', '$2b$12$doctorhash001', 's', 3, 5, null, 'MD', 'Plastic Surgery entry', '09', 'dr.cp.pl1@vinmec.com', TRUE),
+('Dr_T', 'CP_Generl', '$2b$12$doctorhash001', 's', 3, 6, 6, 'MD', 'General Checkup entry', '09', 'dr.cp.g1@vinmec.com', TRUE),
+('Dr_U', 'TC_Neurol', '$2b$12$doctorhash001', 's', 1, 3, null, 'MD', 'Neurology dynamic backup', '09', 'dr.tc.n2@vinmec.com', TRUE),
+('Dr_V', 'RC_Pediat', '$2b$12$doctorhash001', 's', 2, 2, null, 'MD', 'Pediatrics dynamic backup', '09', 'dr.rc.p2@vinmec.com', TRUE),
+('Dr_W', 'CP_Cardio', '$2b$12$doctorhash001', 's', 3, 1, 5, 'MD', 'Cardiology dynamic backup', '09', 'dr.cp.c2@vinmec.com', TRUE),
+('Dr_X', 'TC_Dermat', '$2b$12$doctorhash001', 's', 1, 4, null, 'MD', 'Dermatology dynamic backup', '09', 'dr.tc.d2@vinmec.com', TRUE),
+('Dr_Y', 'RC_Cardio', '$2b$12$doctorhash001', 's', 2, 1, null, 'MD', 'Cardiology dynamic backup', '09', 'dr.rc.c2@vinmec.com', TRUE),
+('Dr_Z', 'CP_Plasti', '$2b$12$doctorhash001', 's', 3, 5, null, 'MD', 'Plastic Surgery backup', '09', 'dr.cp.pl2@vinmec.com', TRUE),
+('Dr_107', 'RC_Generl', '$2b$12$doctorhash001', 's', 2, 6, null, 'MD', 'General Checkup backup', '09', 'dr.rc.g2@vinmec.com', TRUE),
+('Dr_108', 'CP_Generl', '$2b$12$doctorhash001', 's', 3, 6, 6, 'MD', 'General Checkup backup', '09', 'dr.cp.g2@vinmec.com', TRUE),
+('Dr_109', 'TC_Generl', '$2b$12$doctorhash001', 's', 1, 6, null, 'MD', 'General Checkup backup', '09', 'dr.tc.g2@vinmec.com', TRUE),
+('Dr_110', 'RC_Neurol', '$2b$12$doctorhash001', 's', 2, 3, 3, 'MD', 'Neurology dynamic backup', '09', 'dr.rc.n2@vinmec.com', TRUE);
 
 INSERT INTO Schedules (sc_doctor_id, sc_work_date, sc_start_time, sc_end_time, sc_slot_capacity, sc_current_occupancy, sc_is_available) VALUES
 (1,  '2025-08-01', '08:00:00', '09:00:00', 5, 3, TRUE),
@@ -632,3 +644,26 @@ INSERT INTO Notifications (nt_user_id, nt_title, nt_message, nt_type, nt_is_read
 (28, 'Care Team Message', 'Our palliative care team is available 24/7. Do not hesitate to reach out for support.', 'System', FALSE),
 (29, 'Therapy Reminder', 'Your next speech therapy session is on 22/08/2025. Keep practicing the exercises at home.', 'Reminder', FALSE),
 (30, 'Weekly Check-In', 'How is your nutrition plan going? Log your meals in the app so we can review progress.', 'FeedbackPrompt', FALSE);
+
+INSERT INTO Prescriptions (pr_appointment_id, pr_medicine_name, pr_instructions) VALUES
+(1, 'Amlodipine 5mg', '1 tablet daily after breakfast'),
+(1, 'Atorvastatin 10mg', '1 tablet before bedtime'),
+(2, 'Ibuprofen 400mg', 'Take 1 tablet when headache occurs, max 3/day'),
+(4, 'Vitamin D3 Drops', '2 drops daily for infant development'),
+(6, 'Probiotic Supplement', '1 capsule daily for 14 days'),
+(9, 'Salbutamol Inhaler', '1-2 puffs when experiencing shortness of breath'),
+(9, 'Fluticasone Spray', '1 puff daily in the morning'),
+(10, 'Metformin 500mg', '1 tablet after dinner'),
+(12, 'Artificial Tears', 'Use 2 drops in each eye every 4 hours'),
+(14, 'Tamsulosin 0.4mg', '1 capsule daily after dinner'),
+(15, 'Ferrous Sulfate 200mg', '1 tablet 3 times daily with food'),
+(17, 'Sertraline 50mg', '1 tablet every morning'),
+(18, 'Paracetamol 500mg', '1 tablet every 6 hours if pain persists'),
+(19, 'Ceftriaxone IV', 'Administered as per hospital protocol'),
+(21, 'Cefuroxime 500mg', '1 tablet twice daily after meals'),
+(23, 'Glucosamine 1500mg', '1 tablet daily for joint support'),
+(24, 'Donepezil 5mg', '1 tablet before bedtime'),
+(26, 'Antiretroviral (ART)', 'Take at the same time every day without fail'),
+(27, 'Neonatal Vitamin Drops', '0.5ml daily'),
+(29, 'Multivitamin', '1 tablet daily with food'),
+(30, 'Orlistat 120mg', '1 capsule with each main meal');

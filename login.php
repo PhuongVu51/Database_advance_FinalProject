@@ -6,6 +6,7 @@ require_once 'db_connect.php';
 $error = '';
 $success_msg = '';
 
+// Nhận thông báo từ trang đăng ký chuyển hướng sang (Query String)
 if (isset($_GET['signup']) && $_GET['signup'] === 'success') {
     $success_msg = 'Account created successfully! Please sign in with your credentials.';
 }
@@ -15,7 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = trim($_POST['password']);
 
     if (!empty($email) && !empty($password)) {
-        // 1. Kiểm tra bảng Admins (Cột mới: ad_...)
+        
+        // -----------------------------------------------------------------
+        // VAI TRÒ 1: KIỂM TRA BẢNG ADMINS
+        // -----------------------------------------------------------------
         $stmt = $pdo->prepare("SELECT * FROM Admins WHERE ad_email = ? AND ad_status = 'Active'");
         $stmt->execute([$email]);
         $admin = $stmt->fetch();
@@ -25,12 +29,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $admin['ad_admin_id'];
                 $_SESSION['role'] = 'Admin';
                 $_SESSION['name'] = $admin['ad_full_name'];
-                header("Location: index.php"); 
+                
+                // ĐỔI TỪ index.php SANG admin_dashboard.php TẠI ĐÂY
+                header("Location: admin_dashboard.php"); 
                 exit;
             }
         }
 
-        // 2. Kiểm tra bảng Doctors (Cột mới: do_...)
+        // -----------------------------------------------------------------
+        // VAI TRÒ 2: KIỂM TRA BẢNG DOCTORS
+        // -----------------------------------------------------------------
         $stmt = $pdo->prepare("SELECT * FROM Doctors WHERE do_email = ? AND do_is_active = 1");
         $stmt->execute([$email]);
         $doctor = $stmt->fetch();
@@ -40,12 +48,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $doctor['do_doctor_id'];
                 $_SESSION['role'] = 'Doctor';
                 $_SESSION['name'] = $doctor['do_first_name'] . ' ' . $doctor['do_last_name'];
-                header("Location: index.php"); 
+                // Chuyển hướng về trang dashboard của bác sĩ
+                header("Location: doctor_dashboard.php");
                 exit;
             }
         }
 
-        // 3. Kiểm tra bảng Patients (Cột mới: pa_...)
+        // -----------------------------------------------------------------
+        // VAI TRÒ 3: KIỂM TRA BẢNG PATIENTS
+        // -----------------------------------------------------------------
         $stmt = $pdo->prepare("SELECT * FROM Patients WHERE pa_email = ?");
         $stmt->execute([$email]);
         $patient = $stmt->fetch();
@@ -55,12 +66,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $patient['pa_patient_id'];
                 $_SESSION['role'] = 'Patient';
                 $_SESSION['name'] = $patient['pa_first_name'] . ' ' . $patient['pa_last_name'];
-                header("Location: index.php"); 
+                header("Location: patient_dashboard.php"); 
                 exit;
             }
         }
 
-        $error = 'Invalid email or password.';
+        $error = 'Incorrect email or password, or account has been deactivated.';
     } else {
         $error = 'Please fill in all fields.';
     }
@@ -76,27 +87,89 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-cover bg-center h-screen flex items-center justify-center relative" style="background-image: url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&q=80&w=2000');">
+<body class="bg-cover bg-center h-screen flex items-center justify-center relative" style="background-image: url('data3.webp');">
+    
     <div class="absolute inset-0 bg-[#0A5B94]/30 backdrop-blur-sm"></div>
+
     <div class="bg-white rounded-3xl shadow-2xl p-10 max-w-md w-full z-10 space-y-6 mx-4">
         <div class="text-center space-y-2">
             <h1 class="text-3xl font-bold text-[#0A5B94]">Sign In</h1>
-            <p class="text-slate-500 text-sm">Access your CRM platform account.</p>
+            <p class="text-slate-500 text-sm">Access your medical records and book appointments.</p>
         </div>
 
         <?php if (!empty($success_msg)): ?>
-            <div class="bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs p-3 rounded-lg text-center font-medium"><?= $success_msg ?></div>
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-600 text-xs p-3 rounded-lg text-center font-medium">
+                <?= htmlspecialchars($success_msg) ?>
+            </div>
         <?php endif; ?>
+
         <?php if (!empty($error)): ?>
-            <div class="bg-rose-50 border border-rose-200 text-rose-600 text-xs p-3 rounded-lg text-center font-medium"><?= $error ?></div>
+            <div class="bg-rose-50 border border-rose-200 text-rose-600 text-xs p-3 rounded-lg text-center font-medium">
+                <?= htmlspecialchars($error) ?>
+            </div>
         <?php endif; ?>
 
         <form action="login.php" method="POST" class="space-y-4">
-            <input type="email" name="email" required placeholder="Email Address" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#0A5B94]">
-            <input type="password" name="password" required placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none focus:border-[#0A5B94]">
-            <button type="submit" class="w-full bg-[#0A5B94] hover:bg-[#084b7a] text-white font-semibold py-3 rounded-xl text-sm transition">Sign In</button>
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-600">Email Address</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-regular fa-envelope"></i></span>
+                    <input type="email" name="email" required placeholder="hachi@example.com" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-600">Password</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400"><i class="fa-solid fa-lock"></i></span>
+                    <input type="password" id="password" name="password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+                    <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 cursor-pointer hover:text-slate-600" onclick="togglePassword()"><i class="fa-regular fa-eye" id="toggleIcon"></i></span>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center text-xs pt-1">
+                <label class="flex items-center space-x-2 text-slate-500 cursor-pointer">
+                    <input type="checkbox" class="rounded border-slate-300 text-[#0A5B94] focus:ring-[#0A5B94]">
+                    <span>Remember me</span>
+                </label>
+                <a href="#" class="text-[#0A5B94] font-semibold hover:underline">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="w-full bg-[#0A5B94] hover:bg-[#084b7a] text-white font-semibold py-3 rounded-xl transition shadow-md flex items-center justify-center space-x-2 text-sm">
+                <span>Sign In</span> <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
         </form>
-        <div class="text-center text-xs text-slate-500">New to Vinmec? <a href="signup.php" class="text-[#0A5B94] font-bold hover:underline">Create an account</a></div>
+
+        <div class="relative flex py-2 items-center text-xs text-slate-400 uppercase">
+            <div class="flex-grow border-t border-slate-200"></div>
+            <span class="flex-shrink mx-4">Or continue with</span>
+            <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <button class="border border-slate-200 rounded-xl py-2 flex items-center justify-center space-x-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"><i class="fa-brands fa-google text-rose-500 text-sm"></i> <span>Google</span></button>
+            <button class="border border-slate-200 rounded-xl py-2 flex items-center justify-center space-x-2 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"><i class="fa-brands fa-facebook text-blue-600 text-sm"></i> <span>Facebook</span></button>
+        </div>
+
+        <div class="text-center text-xs text-slate-500 pt-2">
+            New to Vinmec? <a href="signup.php" class="text-[#0A5B94] font-bold hover:underline">Create an account</a>
+        </div>
     </div>
+
+    <script>
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const toggleIcon = document.getElementById('toggleIcon');
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+    </script>
 </body>
 </html>
