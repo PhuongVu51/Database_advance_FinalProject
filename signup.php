@@ -11,6 +11,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email']);
     $citizen_id = trim($_POST['citizen_id']);
     $password = trim($_POST['password']);
+    
+    // Các thông tin mở rộng
+    $dob = $_POST['dob'] ?? null;
+    $gender = $_POST['gender'] ?? 'Male';
+    $address = trim($_POST['address'] ?? '');
+    $weight = !empty($_POST['weight']) ? (float)$_POST['weight'] : null;
+    $height = !empty($_POST['height']) ? (float)$_POST['height'] : null;
+    $blood_type = trim($_POST['blood_type'] ?? '');
 
     if (!empty($first_name) && !empty($last_name) && !empty($phone_number) && !empty($email) && !empty($citizen_id) && !empty($password)) {
         try {
@@ -26,11 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $salt = bin2hex(random_bytes(16)); 
 
                 $insert_query = "
-                    INSERT INTO Patients (pa_first_name, pa_last_name, pa_password_hash, pa_salt, pa_phone_number, pa_email, pa_citizen_id) 
-                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO Patients (pa_first_name, pa_last_name, pa_password_hash, pa_salt, pa_phone_number, pa_email, pa_citizen_id, pa_dob, pa_gender, pa_address, pa_weight, pa_height, pa_blood_type) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ";
                 $insert_stmt = $pdo->prepare($insert_query);
-                $insert_stmt->execute([$first_name, $last_name, $password_hash, $salt, $phone_number, $email, $citizen_id]);
+                $insert_stmt->execute([$first_name, $last_name, $password_hash, $salt, $phone_number, $email, $citizen_id, $dob, $gender, $address, $weight, $height, $blood_type]);
 
                 // Đăng ký xong nhảy thẳng về login kèm trạng thái thành công
                 header("Location: login.php?signup=success");
@@ -94,6 +102,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="space-y-1 col-span-2">
                 <label class="text-xs font-semibold text-slate-600">Password *</label>
                 <input type="password" name="password" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+            </div>
+
+            <!-- Thông tin mở rộng -->
+            <div class="space-y-1 col-span-1">
+                <label class="text-xs font-semibold text-slate-600">Date of Birth</label>
+                <input type="date" name="dob" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+            </div>
+            <div class="space-y-1 col-span-1">
+                <label class="text-xs font-semibold text-slate-600">Gender</label>
+                <select name="gender" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="space-y-1 col-span-2">
+                <label class="text-xs font-semibold text-slate-600">Address</label>
+                <input type="text" name="address" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+            </div>
+            <div class="space-y-1 col-span-1">
+                <label class="text-xs font-semibold text-slate-600">Height (cm)</label>
+                <input type="number" name="height" step="0.1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+            </div>
+            <div class="space-y-1 col-span-1">
+                <label class="text-xs font-semibold text-slate-600">Weight (kg)</label>
+                <input type="number" name="weight" step="0.1" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
+            </div>
+            <div class="space-y-1 col-span-2">
+                <label class="text-xs font-semibold text-slate-600">Blood Type</label>
+                <input type="text" name="blood_type" placeholder="e.g., O+, A-, B+, AB-" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0A5B94] transition">
             </div>
 
             <button type="submit" class="col-span-2 w-full mt-2 bg-[#0A5B94] hover:bg-[#084b7a] text-white font-semibold py-3 rounded-xl transition shadow-md text-sm">

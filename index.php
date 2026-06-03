@@ -46,42 +46,7 @@ $icons = [
 </head>
 <body class="bg-white text-slate-800 font-sans antialiased">
 
-    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <div class="flex justify-between h-20 items-center">
-                <div class="flex items-center space-x-12">
-                    <a href="index.php" class="flex items-center space-x-2">
-                        <span class="text-2xl font-bold text-[#0A5B94] tracking-tight">VINMEC</span>
-                    </a>
-                    <div class="hidden lg:flex space-x-8 text-sm font-medium text-slate-600">
-                        <a href="#specialties" class="hover:text-[#0A5B94] transition">Specialties</a>
-                        <a href="#" class="hover:text-[#0A5B94] transition">Patient Guide</a>
-                        <a href="#" class="hover:text-[#0A5B94] transition">Sustainability</a>
-                        <a href="#" class="hover:text-[#0A5B94] transition">About Us</a>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-6">
-                    <button class="text-slate-600 hover:text-[#0A5B94]"><i class="fa-solid fa-globe text-lg"></i></button>
-                    <button class="text-slate-600 hover:text-[#0A5B94]"><i class="fa-solid fa-magnifying-glass text-lg"></i></button>
-                    <button class="text-slate-600 hover:text-[#0A5B94]"><i class="fa-regular fa-calendar-days text-lg"></i></button>
-                    <a href="book_appointment.php" class="bg-[#0A5B94] hover:bg-[#084b7a] text-white text-sm font-semibold px-6 py-2.5 rounded-md transition">Book Appointment</a>
-                    
-                    <?php if (isset($_SESSION['user_id'])): ?>
-                        <div class="flex items-center space-x-4">
-                            <span class="text-sm font-semibold text-slate-700">
-                                <i class="fa-regular fa-user border border-slate-300 rounded-full p-2 mr-1"></i> 
-                                Hi, <?= htmlspecialchars($_SESSION['name']) ?> 
-                                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full ml-1 font-bold"><?= $_SESSION['role'] ?></span>
-                            </span>
-                            <a href="logout.php" class="text-xs text-rose-500 font-bold hover:underline">Log Out</a>
-                        </div>
-                    <?php else: ?>
-                        <a href="login.php" class="border border-[#0A5B94] text-[#0A5B94] hover:bg-slate-50 text-sm font-semibold px-6 py-2.5 rounded-md transition">Log In</a>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    </nav>
+    <?php include 'header.php'; ?>
 
     <header class="relative bg-cover bg-center overflow-hidden py-20 lg:py-32" style="background-image: url('data1.png');">
         <div class="absolute inset-0 bg-white/80 backdrop-blur-sm"></div>

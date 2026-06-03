@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_id'] = $patient['pa_patient_id'];
                 $_SESSION['role'] = 'Patient';
                 $_SESSION['name'] = $patient['pa_first_name'] . ' ' . $patient['pa_last_name'];
-                header("Location: patient_dashboard.php"); 
+                header("Location: index.php"); 
                 exit;
             }
         }

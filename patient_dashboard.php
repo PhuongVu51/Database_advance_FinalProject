@@ -78,24 +78,7 @@ $recommended_doctors = $docs_stmt->fetchAll();
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
-    <nav class="bg-white border-b border-slate-100 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-6 lg:px-8">
-            <div class="flex justify-between h-20 items-center">
-                <div class="flex items-center space-x-12">
-                    <a href="index.php" class="flex items-center space-x-2">
-                        <span class="text-2xl font-bold text-[#0A5B94] tracking-tight">VINMEC</span>
-                    </a>
-                </div>
-                <div class="flex items-center space-x-6">
-                    <span class="text-sm font-semibold text-slate-700">
-                        <i class="fa-regular fa-user border border-slate-300 rounded-full p-2 mr-1"></i> 
-                        Hi, <?= htmlspecialchars($patient_name) ?>
-                    </span>
-                    <a href="logout.php" class="text-xs text-rose-500 font-bold hover:underline">Log Out</a>
-                </div>
-            </div>
-        </div>
-    </nav>
+    <?php include 'header.php'; ?>
 
     <main class="max-w-7xl mx-auto px-6 lg:px-8 py-10 space-y-12">
         
