@@ -667,3 +667,25 @@ INSERT INTO Prescriptions (pr_appointment_id, pr_medicine_name, pr_instructions)
 (27, 'Neonatal Vitamin Drops', '0.5ml daily'),
 (29, 'Multivitamin', '1 tablet daily with food'),
 (30, 'Orlistat 120mg', '1 capsule with each main meal');
+
+
+-- 1. Retrieve current appointment details and patient biometrics
+SELECT 
+    p.pa_patient_id, p.pa_first_name, p.pa_last_name, 
+    p.pa_dob, p.pa_gender, p.pa_height, p.pa_weight, p.pa_blood_type,
+    ap.ap_symptoms_notes, ap.ap_status
+FROM Appointments ap
+INNER JOIN Patients p ON ap.ap_patient_id = p.pa_patient_id
+WHERE ap.ap_appointment_id = ?;
+
+-- 2. Retrieve chronological medical history for the specific patient
+SELECT 
+    hr.hr_visit_date, 
+    hr.hr_diagnosis_summary, 
+    hr.hr_notes, 
+    d.do_first_name, 
+    d.do_last_name
+FROM HEALTH_RECORDS hr
+INNER JOIN Doctors d ON hr.hr_doctor_id = d.do_doctor_id
+WHERE hr.hr_patient_id = ?
+ORDER BY hr.hr_visit_date DESC;
