@@ -41,6 +41,8 @@ $medicines = json_decode($record['hr_treatment_plan'] ?? '[]', true);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-50 p-8">
+    <?php include 'header.php'; ?>
+    
     <div class="max-w-4xl mx-auto bg-white p-8 rounded-2xl border shadow-sm">
         <a href="doctor_dashboard.php" class="text-sm text-slate-400 hover:text-[#0A5B94] mb-4 inline-block"><i class="fa-solid fa-arrow-left mr-2"></i>Back to Dashboard</a>
         
