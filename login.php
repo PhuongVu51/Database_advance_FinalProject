@@ -17,60 +17,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!empty($email) && !empty($password)) {
         
-        // -----------------------------------------------------------------
-        // VAI TRÒ 1: KIỂM TRA BẢNG ADMINS
-        // -----------------------------------------------------------------
+        // =================================================================
+        // VAI TRÒ 1: KIỂM TRA BẢNG ADMINS (Admin)
+        // =================================================================
+        // Tìm admin có email này và status = 'Active'
+        // SELECT * = Lấy toàn bộ cột để có password_hash
+        // WHERE ad_status = 'Active' = Chỉ lấy admin đang hoạt động
         $stmt = $pdo->prepare("SELECT * FROM Admins WHERE ad_email = ? AND ad_status = 'Active'");
         $stmt->execute([$email]);
         $admin = $stmt->fetch();
 
         if ($admin) {
+            // Kiểm tra password: Hỗ trợ cả plain text (=) và hash (password_verify)
             if ($password === $admin['ad_password_hash'] || password_verify($password, $admin['ad_password_hash'])) {
-                $_SESSION['user_id'] = $admin['ad_admin_id'];
-                $_SESSION['role'] = 'Admin';
-                $_SESSION['name'] = $admin['ad_full_name'];
+                // Login thành công - Lưu session
+                $_SESSION['user_id'] = $admin['ad_admin_id'];      // ID admin
+                $_SESSION['role'] = 'Admin';                       // Vai trò
+                $_SESSION['name'] = $admin['ad_full_name'];        // Tên hiển thị
                 
-                // ĐỔI TỪ index.php SANG admin_dashboard.php TẠI ĐÂY
+                // Chuyển hướng về dashboard của admin
                 header("Location: admin_dashboard.php"); 
                 exit;
             }
         }
 
-        // -----------------------------------------------------------------
-        // VAI TRÒ 2: KIỂM TRA BẢNG DOCTORS
-        // -----------------------------------------------------------------
+        // =================================================================
+        // VAI TRÒ 2: KIỂM TRA BẢNG DOCTORS (Bác sĩ)
+        // =================================================================
+        // Tìm bác sĩ có email này và status = 1 (hoạt động)
+        // do_is_active = 1 = Chỉ lấy bác sĩ đang hoạt động
         $stmt = $pdo->prepare("SELECT * FROM Doctors WHERE do_email = ? AND do_is_active = 1");
         $stmt->execute([$email]);
         $doctor = $stmt->fetch();
 
         if ($doctor) {
+            // Kiểm tra password
             if ($password === $doctor['do_password_hash'] || password_verify($password, $doctor['do_password_hash'])) {
+                // Login thành công - Lưu session
                 $_SESSION['user_id'] = $doctor['do_doctor_id'];
                 $_SESSION['role'] = 'Doctor';
                 $_SESSION['name'] = $doctor['do_first_name'] . ' ' . $doctor['do_last_name'];
-                // Chuyển hướng về trang dashboard của bác sĩ
+                
+                // Chuyển hướng về dashboard của bác sĩ
                 header("Location: doctor_dashboard.php");
                 exit;
             }
         }
 
-        // -----------------------------------------------------------------
-        // VAI TRÒ 3: KIỂM TRA BẢNG PATIENTS
-        // -----------------------------------------------------------------
+        // =================================================================
+        // VAI TRÒ 3: KIỂM TRA BẢNG PATIENTS (Bệnh nhân)
+        // =================================================================
+        // Tìm bệnh nhân có email này
+        // Không cần kiểm tra status vì Patients không có cột status
         $stmt = $pdo->prepare("SELECT * FROM Patients WHERE pa_email = ?");
         $stmt->execute([$email]);
         $patient = $stmt->fetch();
 
         if ($patient) {
+            // Kiểm tra password
             if ($password === $patient['pa_password_hash'] || password_verify($password, $patient['pa_password_hash'])) {
+                // Login thành công - Lưu session
                 $_SESSION['user_id'] = $patient['pa_patient_id'];
                 $_SESSION['role'] = 'Patient';
                 $_SESSION['name'] = $patient['pa_first_name'] . ' ' . $patient['pa_last_name'];
+                
+                // Chuyển hướng về trang chủ patient
                 header("Location: index.php"); 
                 exit;
             }
         }
 
+        // Nếu email không tồn tại trong 3 bảng trên hoặc password sai
         $error = 'Incorrect email or password, or account has been deactivated.';
     } else {
         $error = 'Please fill in all fields.';

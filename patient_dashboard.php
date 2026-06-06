@@ -13,25 +13,36 @@ $patient_id = $_SESSION['user_id'];
 $patient_name = $_SESSION['name'];
 
 // =========================================================================
-// [ADVANCED QUERY 1] - Đã kết nối LEFT JOIN thêm bảng Payments lấy tiền mặt thật
+// Lấy appointment sắp tới của bệnh nhân (kết hợp 5 bảng)
 // =========================================================================
+// Mục đích: Hiển thị lịch khám gần nhất của bệnh nhân với thông tin đầy đủ
+// Các JOIN được dùng:
+//   - INNER JOIN Doctors: Lấy thông tin bác sĩ (tên, bằng cấp)
+//   - INNER JOIN Specializations: Lấy tên chuyên khoa
+//   - INNER JOIN Hospitals: Lấy tên, địa chỉ bệnh viện
+//   - LEFT JOIN Payments: Lấy thông tin thanh toán (nếu có)
+//     * LEFT JOIN vì có thể appointment chưa có payment
+// WHERE:
+//   - ap.ap_patient_id = ? : Chỉ lấy appointment của bệnh nhân hiện tại
+//   - ap_status IN ('Pending', 'Confirmed', 'Checked-In') : Bỏ appointment đã khám xong
+// ORDER BY & LIMIT: Sắp xếp sớm đến muộn, chỉ lấy 1 ca gần nhất
 $appointment_query = "
     SELECT 
         ap.ap_appointment_id AS appointment_id,
-        ap.ap_appointment_datetime AS appointment_datetime,
-        ap.ap_status AS status,
-        ap.ap_symptoms_notes AS symptoms_notes,
-        ap.ap_qr_code_token AS qr_token,
-        do.do_first_name AS doc_first_name,
-        do.do_last_name AS doc_last_name,
-        do.do_degree AS doc_degree,
-        sp.sp_spec_name AS spec_name,
-        hp.hp_name AS hospital_name,
-        hp.hp_address AS hospital_address,
-        hp.hp_hot_line AS hospital_hotline,
-        py.py_amount AS payment_amount,
-        py.py_payment_status AS payment_status,
-        py.py_invoice_code AS invoice_code
+        ap.ap_appointment_datetime AS appointment_datetime,  -- Ngày giờ khám
+        ap.ap_status AS status,                              -- Trạng thái (Pending/Confirmed/Checked-In)
+        ap.ap_symptoms_notes AS symptoms_notes,              -- Ghi chú triệu chứng
+        ap.ap_qr_code_token AS qr_token,                     -- Mã QR check-in
+        do.do_first_name AS doc_first_name,                  -- Tên bác sĩ
+        do.do_last_name AS doc_last_name,                    -- Họ bác sĩ
+        do.do_degree AS doc_degree,                          -- Bằng cấp (Dr., Prof.)
+        sp.sp_spec_name AS spec_name,                        -- Tên chuyên khoa
+        hp.hp_name AS hospital_name,                         -- Tên bệnh viện
+        hp.hp_address AS hospital_address,                   -- Địa chỉ bệnh viện
+        hp.hp_hot_line AS hospital_hotline,                  -- Hotline bệnh viện
+        py.py_amount AS payment_amount,                      -- Số tiền thanh toán
+        py.py_payment_status AS payment_status,              -- Trạng thái thanh toán
+        py.py_invoice_code AS invoice_code                   -- Mã hóa đơn
     FROM Appointments ap
     INNER JOIN Doctors do ON ap.ap_doctor_id = do.do_doctor_id
     INNER JOIN Specializations sp ON do.do_spec_id = sp.sp_spec_id
@@ -43,25 +54,30 @@ $appointment_query = "
     LIMIT 1
 ";
 $ap_stmt = $pdo->prepare($appointment_query);
-$ap_stmt->execute([$patient_id]);
+$ap_stmt->execute([$patient_id]);  // Thực thi với patient_id từ session
 $upcoming_appointment = $ap_stmt->fetch();
 
 // =========================================================================
-// [ADVANCED QUERY 2] - Gợi ý danh sách bác sĩ thật từ hệ thống
+// Gợi ý 3 bác sĩ ngẫu nhiên từ hệ thống
 // =========================================================================
+// Mục đích: Hiển thị 3 bác sĩ tiêu biểu để bệnh nhân có thể khám
+// INNER JOIN: Lấy bác sĩ cùng với thông tin chuyên khoa
+// WHERE d.do_is_active = 1: Chỉ lấy bác sĩ đang hoạt động
+// ORDER BY RAND(): Sắp xếp ngẫu nhiên để hiển thị khác nhau mỗi lần
+// LIMIT 3: Chỉ lấy 3 bác sĩ
 $doctors_query = "
     SELECT 
-        d.do_doctor_id AS doctor_id, 
-        d.do_first_name AS first_name, 
-        d.do_last_name AS last_name, 
-        d.do_degree AS degree, 
-        d.do_qualifications AS qualifications,
-        s.sp_spec_name AS spec_name 
+        d.do_doctor_id AS doctor_id,                     -- ID bác sĩ
+        d.do_first_name AS first_name,                   -- Tên bác sĩ
+        d.do_last_name AS last_name,                     -- Họ bác sĩ
+        d.do_degree AS degree,                           -- Bằng cấp
+        d.do_qualifications AS qualifications,           -- Bằng cấp chi tiết
+        s.sp_spec_name AS spec_name                      -- Tên chuyên khoa
     FROM Doctors d
     INNER JOIN Specializations s ON d.do_spec_id = s.sp_spec_id
-    WHERE d.do_is_active = 1 
-    ORDER BY RAND()
-    LIMIT 3
+    WHERE d.do_is_active = 1                             -- Chỉ lấy bác sĩ hoạt động
+    ORDER BY RAND()                                      -- Sắp xếp ngẫu nhiên
+    LIMIT 3                                              -- Chỉ lấy 3 bác sĩ
 ";
 $docs_stmt = $pdo->query($doctors_query);
 $recommended_doctors = $docs_stmt->fetchAll();

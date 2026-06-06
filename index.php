@@ -4,19 +4,25 @@ session_start(); // Khởi tạo session để kiểm tra trạng thái đăng n
 require_once 'db_connect.php';
 
 // =========================================================================
-// [ADVANCED QUERY] - Truy vấn nâng cao phục vụ hiển thị giao diện động
-// Sử dụng LEFT JOIN và GROUP BY theo đúng chuẩn tên cột mới của hệ thống
+// QUERY: Lấy danh sách 6 chuyên khoa + số lượng bác sĩ hoạt động
 // =========================================================================
+// Mục đích: Hiển thị 6 chuyên khoa phổ biến trên trang chủ
+// Kỹ thuật:
+//   - LEFT JOIN: Dùng LEFT để hiển thị cả chuyên khoa không có bác sĩ
+//   - Điều kiện JOIN: d.do_is_active = 1 = Chỉ count bác sĩ đang hoạt động
+//   - GROUP BY: Nhóm theo chuyên khoa để áp dụng COUNT
+//   - COUNT(d.do_doctor_id): Đếm số bác sĩ trong mỗi chuyên khoa
+// Kết quả: 6 chuyên khoa với số lượng bác sĩ hiện có
 $spec_query = "
     SELECT 
-        s.sp_spec_id, 
-        s.sp_spec_name, 
-        s.sp_description,
-        COUNT(d.do_doctor_id) as active_doctors
+        s.sp_spec_id,                                    -- ID chuyên khoa
+        s.sp_spec_name,                                  -- Tên chuyên khoa (VD: Cardiology)
+        s.sp_description,                                -- Mô tả chuyên khoa
+        COUNT(d.do_doctor_id) as active_doctors          -- Số lượng bác sĩ hoạt động
     FROM Specializations s
     LEFT JOIN Doctors d ON s.sp_spec_id = d.do_spec_id AND d.do_is_active = 1
     GROUP BY s.sp_spec_id, s.sp_spec_name, s.sp_description
-    LIMIT 6
+    LIMIT 6                                              -- Chỉ lấy 6 chuyên khoa
 ";
 $spec_stmt = $pdo->query($spec_query);
 $specialties = $spec_stmt->fetchAll();

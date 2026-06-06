@@ -8,10 +8,17 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'Doctor') {
 }
 
 $doctor_id = $_SESSION['user_id'];
+
+// Lấy thông tin bác sĩ hiện tại từ session
+// Dùng để hiển thị tên, bằng cấp, chuyên khoa của bác sĩ trên giao diện
 $doc_stmt = $pdo->prepare("SELECT * FROM Doctors WHERE do_doctor_id = ?");
 $doc_stmt->execute([$doctor_id]);
 $doctor = $doc_stmt->fetch();
 
+// Lấy thống kê (các con số trên card)
+// - new_app: Đếm appointment có status = 'Pending' (chờ xác nhận)
+// - remaining_app: Đếm appointment có status = 'Confirmed' (đã xác nhận, chưa khám)
+// - unread_msg: Đếm question chưa được trả lời (qt_is_answered = FALSE)
 $stats_query = "
     SELECT 
         (SELECT COUNT(*) FROM Appointments WHERE ap_doctor_id = ? AND ap_status = 'Pending') as new_app,
@@ -22,6 +29,11 @@ $stmt = $pdo->prepare($stats_query);
 $stmt->execute([$doctor_id, $doctor_id, $doctor_id]);
 $stats = $stmt->fetch();
 
+// Lấy danh sách "Consultation Hub" (5 appointment gần nhất chưa hoàn thành)
+// ap.* = từ bảng Appointments, p.* = từ bảng Patients
+// JOIN: Kết nối Appointments với Patients để lấy tên, SĐT bệnh nhân
+// WHERE ap_status IN ('Pending', 'Confirmed') = Chỉ lấy những ca chưa khám/đang chờ
+// LIMIT 5 = Chỉ lấy 5 ca gần nhất
 $hub_stmt = $pdo->prepare("
     SELECT ap.ap_appointment_id, ap.ap_status, ap.ap_symptoms_notes, p.pa_first_name, p.pa_last_name, p.pa_phone_number 
     FROM Appointments ap 
@@ -32,6 +44,10 @@ $hub_stmt = $pdo->prepare("
 $hub_stmt->execute([$doctor_id]);
 $hubs = $hub_stmt->fetchAll();
 
+// Lấy lịch khám hôm nay của bác sĩ
+// DATE(ap.ap_appointment_datetime) = CURDATE() = Lọc chỉ appointment của hôm nay
+// ORDER BY ap.ap_appointment_datetime ASC = Sắp xếp từ sớm đến muộn
+// Dùng để hiển thị "Today's Schedule" trên giao diện
 $today_schedule_query = "
     SELECT ap.ap_appointment_datetime, ap.ap_status, p.pa_first_name, p.pa_last_name 
     FROM Appointments ap 
@@ -137,20 +153,26 @@ $schedules = $schedule_stmt->fetchAll();
     <div class="relative flex items-center justify-between">
         <div class="absolute top-0 left-0 w-full h-0.5 bg-slate-100 mt-2.5"></div>
         
-        <?php foreach ($schedules as $sch): 
-            $time = date('H:i A', strtotime($sch['ap_appointment_datetime']));
-            // Phân loại màu theo trạng thái từ DB
-            $status_color = 'bg-slate-300'; // Mặc định Upcoming
-            if ($sch['ap_status'] == 'Completed') $status_color = 'bg-emerald-400';
-            elseif ($sch['ap_status'] == 'Checked-In') $status_color = 'bg-[#0A5B94]';
-        ?>
-            <div class="relative z-10 flex flex-col items-center">
-                <div class="w-5 h-5 rounded-full border-4 border-white <?= $status_color ?> shadow-md"></div>
-                <p class="text-xs font-bold mt-4"><?= $time ?></p>
-                <p class="text-sm font-bold text-slate-800"><?= htmlspecialchars($sch['pa_first_name'] . ' ' . $sch['pa_last_name']) ?></p>
-                <p class="text-[10px] text-slate-400 uppercase tracking-wide font-semibold"><?= $sch['ap_status'] ?></p>
+        <?php if (count($schedules) > 0): ?>
+            <?php foreach ($schedules as $sch): 
+                $time = date('h:i A', strtotime($sch['ap_appointment_datetime']));
+                // Phân loại màu theo trạng thái từ DB
+                $status_color = 'bg-slate-300'; // Mặc định Upcoming
+                if ($sch['ap_status'] == 'Completed') $status_color = 'bg-emerald-400';
+                elseif ($sch['ap_status'] == 'Checked-In') $status_color = 'bg-[#0A5B94]';
+            ?>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-5 h-5 rounded-full border-4 border-white <?= $status_color ?> shadow-md"></div>
+                    <p class="text-xs font-bold mt-4"><?= $time ?></p>
+                    <p class="text-sm font-bold text-slate-800"><?= htmlspecialchars($sch['pa_first_name'] . ' ' . $sch['pa_last_name']) ?></p>
+                    <p class="text-[10px] text-slate-400 uppercase tracking-wide font-semibold"><?= $sch['ap_status'] ?></p>
+                </div>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <div class="w-full text-center py-8">
+                <p class="text-slate-400 text-sm"><i class="fa-regular fa-calendar-xmark mr-2"></i>No appointments today</p>
             </div>
-        <?php endforeach; ?>
+        <?php endif; ?>
 
         <div class="relative z-10 flex flex-col items-center">
             <a href="appointments.php" class="w-12 h-12 rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:bg-slate-50 transition">
